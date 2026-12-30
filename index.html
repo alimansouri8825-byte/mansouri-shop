@@ -43,14 +43,13 @@
   <div class="products" id="productGrid"></div>
  </section>
  <section class="banner"><div><h3>دنیای گیمینگ در دسترس تو</h3><p>کیبورد، ماوس و تجهیزات موردنیازت را کشف کن.</p></div><strong>GAME ON</strong></section>
- <section id="about" class="sectionhead"><div><h2>درباره MANSOURI SHOP</h2><p>فروشگاه آنلاین در حال راه‌اندازی؛ این نسخه برای نمایش و آزمایش امکانات است.</p></div></section>
- <p class="notice">توجه: کالاها و قیمت‌های فعلی نمونه و نمایشی هستند. ثبت سفارش و پرداخت واقعی هنوز فعال نیست.</p>
+ <section id="about" class="sectionhead"><div><h2>درباره MANSOURI SHOP</h2><p>فروشگاه آنلاین محصولات دیجیتال و لوازم کاربردی.</p></div></section>
+ 
 </main>
 <footer class="footer"><div class="wrap"><div class="footgrid"><div><a class="brand" href="#" style="color:#fff"><span class="brandmark">M</span><span>MANSOURI<small>ONLINE SHOP</small></span></a><p>فروشگاه آنلاین محصولات دیجیتال و لوازم کاربردی. تجربه‌ای ساده برای پیدا کردن کالای موردعلاقه‌ات.</p></div><div><h4>دسترسی سریع</h4><a href="#products">همه محصولات</a><br><a href="#categories">دسته‌بندی‌ها</a><br><a href="#about">درباره فروشگاه</a></div><div><h4>راهنمای خرید</h4><p>راهنمای ثبت سفارش<br>روش‌های ارسال<br>پشتیبانی مشتریان</p></div></div><div class="copyright">© 2026 MANSOURI SHOP · تمامی حقوق محفوظ است.</div></div></footer>
-<div class="drawerbg" id="drawerBg"><aside class="drawer"><div class="drawhead"><b>🛒 سبد خرید شما</b><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cartfoot"><div class="total"><span>جمع کل</span><span id="cartTotal">۰ تومان</span></div><button class="primary full" id="checkout">ادامه فرایند خرید</button><p class="notice">نسخه آزمایشی: پرداخت و ثبت سفارش واقعی هنوز فعال نیست.</p></div></aside></div>
+<div class="drawerbg" id="drawerBg"><aside class="drawer"><div class="drawhead"><b>🛒 سبد خرید شما</b><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cartfoot"><div class="total"><span>جمع کل</span><span id="cartTotal">۰ تومان</span></div><button class="primary full" id="checkout">ادامه فرایند خرید</button></div></aside></div>
 <div class="modalbg" id="modalBg"><div class="modal"><div class="drawhead"><b>جزئیات محصول</b><button class="close" id="closeModal">×</button></div><div id="modalContent"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 <script>
 let products=[
 {id:1,name:'کیبورد مکانیکال گیمینگ RGB',cat:'کامپیوتر',price:2450000,old:2890000,tag:'پرفروش',rating:'۴.۸',img:'https://images.unsplash.com/photo-1595225476474-87563907a212?w=700&auto=format&fit=crop&q=80',desc:'کیبورد گیمینگ با نورپردازی RGB، طراحی مناسب بازی و تایپ روزمره.'},
@@ -62,6 +61,7 @@ let products=[
 {id:7,name:'ساعت دیجیتال اسپرت',cat:'اکسسوری',price:980000,old:1190000,tag:'تخفیف',rating:'۴.۳',img:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop&q=80',desc:'طراحی اسپرت و ساده برای استفاده روزمره.'},
 {id:8,name:'کنترلر بازی بی‌سیم',cat:'گیمینگ',price:2150000,old:0,tag:'جدید',rating:'۴.۶',img:'https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?w=700&auto=format&fit=crop&q=80',desc:'دسته بازی بی‌سیم برای تجربه راحت‌تر بازی‌های سازگار.'}
 ];
+try{const saved=JSON.parse(localStorage.getItem("ms-products")||"null");if(Array.isArray(saved)&&saved.length)products=saved}catch(e){}
 let cart=JSON.parse(localStorage.getItem('ms-cart')||'[]'),favs=JSON.parse(localStorage.getItem('ms-favs')||'[]'),category='همه',filter='همه',showFav=false;
 const fmt=n=>new Intl.NumberFormat('fa-IR').format(n),money=n=>fmt(n)+' تومان';
 const grid=document.getElementById('productGrid'),toastEl=document.getElementById('toast');
@@ -96,7 +96,7 @@ document.getElementById('drawerBg').onclick=e=>{if(e.target.id==='drawerBg')e.cu
 document.getElementById('closeModal').onclick=()=>document.getElementById('modalBg').classList.remove('show');
 document.getElementById('modalBg').onclick=e=>{if(e.target.id==='modalBg')e.currentTarget.classList.remove('show')};
 document.getElementById('favBtn').onclick=()=>{showFav=!showFav;category='همه';document.getElementById('products').scrollIntoView({behavior:'smooth'});render()};
-document.getElementById('checkout').onclick=()=>toast('ثبت سفارش واقعی هنوز راه‌اندازی نشده است');
+document.getElementById('checkout').onclick=()=>{if(!cart.length)return toast("سبد خرید خالی است");const name=prompt("نام و نام خانوادگی:");if(!name)return;const phone=prompt("شماره تماس:");if(!phone)return;const items=cart.map(x=>{const p=products.find(p=>String(p.id)===String(x.id));return {id:x.id,name:p?.name||"",price:p?.price||0,qty:x.qty}});const order={id:Date.now(),customer_name:name,phone,total:items.reduce((a,x)=>a+x.price*x.qty,0),items,status:"pending",created_at:new Date().toISOString()};const orders=JSON.parse(localStorage.getItem("ms-orders")||"[]");orders.unshift(order);localStorage.setItem("ms-orders",JSON.stringify(orders));cart=[];persist();document.getElementById("drawerBg").classList.remove("show");toast("سفارش ثبت شد")};
 render();renderCart();
 
 (async()=>{
