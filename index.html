@@ -50,8 +50,9 @@
 <div class="drawerbg" id="drawerBg"><aside class="drawer"><div class="drawhead"><b>🛒 سبد خرید شما</b><button class="close" id="closeCart">×</button></div><div id="cartItems"></div><div class="cartfoot"><div class="total"><span>جمع کل</span><span id="cartTotal">۰ تومان</span></div><button class="primary full" id="checkout">ادامه فرایند خرید</button><p class="notice">نسخه آزمایشی: پرداخت و ثبت سفارش واقعی هنوز فعال نیست.</p></div></aside></div>
 <div class="modalbg" id="modalBg"><div class="modal"><div class="drawhead"><b>جزئیات محصول</b><button class="close" id="closeModal">×</button></div><div id="modalContent"></div></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 <script>
-const products=[
+let products=[
 {id:1,name:'کیبورد مکانیکال گیمینگ RGB',cat:'کامپیوتر',price:2450000,old:2890000,tag:'پرفروش',rating:'۴.۸',img:'https://images.unsplash.com/photo-1595225476474-87563907a212?w=700&auto=format&fit=crop&q=80',desc:'کیبورد گیمینگ با نورپردازی RGB، طراحی مناسب بازی و تایپ روزمره.'},
 {id:2,name:'هدست گیمینگ استریو مشکی',cat:'گیمینگ',price:1890000,old:0,tag:'جدید',rating:'۴.۶',img:'https://images.unsplash.com/photo-1599669454699-248893623440?w=700&auto=format&fit=crop&q=80',desc:'هدست سبک با طراحی دورگوشی برای بازی و شنیدن موسیقی.'},
 {id:3,name:'ماوس گیمینگ با نور RGB',cat:'گیمینگ',price:790000,old:950000,tag:'تخفیف',rating:'۴.۷',img:'https://images.unsplash.com/photo-1527814050087-3793815479db?w=700&auto=format&fit=crop&q=80',desc:'ماوس خوش‌دست مناسب استفاده روزانه و بازی.'},
@@ -97,6 +98,21 @@ document.getElementById('modalBg').onclick=e=>{if(e.target.id==='modalBg')e.curr
 document.getElementById('favBtn').onclick=()=>{showFav=!showFav;category='همه';document.getElementById('products').scrollIntoView({behavior:'smooth'});render()};
 document.getElementById('checkout').onclick=()=>toast('ثبت سفارش واقعی هنوز راه‌اندازی نشده است');
 render();renderCart();
+
+(async()=>{
+ const cfg=window.MS_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey||cfg.url.includes('PASTE_')||!window.supabase)return;
+ try{
+  const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data,error}=await db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
+  if(error)throw error;
+  if(Array.isArray(data)&&data.length){
+   products=data.map(p=>({id:p.id,name:p.name,cat:p.category||'سایر',price:Number(p.price||0),old:Number(p.old_price||0),tag:p.tag||'جدید',rating:'—',img:p.image_url||'',desc:p.description||''}));
+   cart=cart.filter(x=>products.some(p=>String(p.id)===String(x.id)));
+   render();renderCart();
+  }
+ }catch(e){console.warn('Supabase products could not be loaded:',e.message)}
+})();
 </script>
 </body>
 </html>
